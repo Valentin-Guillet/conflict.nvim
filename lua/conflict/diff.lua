@@ -208,6 +208,7 @@ function M.open(mode, left_choice, toggle_base_key)
   local base_lines   = make_version(orig_lines, "base",       target)
   -- base_lines is nil when no base section exists — toggle_base will notify.
 
+  local fname       = vim.fn.fnamemodify(original_file, ":t")
   -- Left buffer uses "acwrite" so :w triggers BufWriteCmd instead of E382.
   -- Right and base buffers stay as "nofile" (no write path needed).
   local left_bufnr  = make_scratch("[" .. left_choice  .. "] " .. fname, left_lines,  ft, "acwrite")
