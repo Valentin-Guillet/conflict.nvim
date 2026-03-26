@@ -49,6 +49,10 @@ function M.setup(user_config)
     end, { desc = "Conflicts: populate quickfix list" })
   end
 
+  -- Register <leader>gc as a which-key group globally (covers gcq and the
+  -- buffer-local gc* resolve mappings).
+  mappings.setup_whichkey()
+
   vim.api.nvim_create_augroup("conflict_nvim", { clear = true })
 
   vim.api.nvim_create_autocmd({ "BufRead", "BufWritePost" }, {

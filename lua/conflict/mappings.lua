@@ -112,13 +112,17 @@ end
 -- ─── which-key integration ───────────────────────────────────────────────────
 
 ---Register `<leader>gc` as a "conflict" group in which-key v3+ (if installed).
-local function setup_whichkey(bufnr)
+local function setup_whichkey()
   local ok, wk = pcall(require, "which-key")
   if not ok then return end
-  wk.add({ { "<leader>gc", group = "conflict", buffer = bufnr } })
+  wk.add({ { "<leader>gc", group = "conflict" } })
 end
 
 -- ─── public API ───────────────────────────────────────────────────────────────
+
+function M.setup_whichkey()
+  setup_whichkey()
+end
 
 ---Install all buffer-local conflict keymaps (navigation + text objects).
 ---@param bufnr integer
@@ -127,7 +131,6 @@ function M.set(bufnr, cfg)
   set_nav(bufnr, cfg.mappings, cfg.navigation_message)
   set_textobjs(bufnr, cfg.textobjects)
   set_resolve(bufnr, cfg.resolve)
-  setup_whichkey(bufnr)
 end
 
 ---Remove all buffer-local conflict keymaps.
