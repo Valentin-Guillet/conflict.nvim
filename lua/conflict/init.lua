@@ -1,0 +1,43 @@
+local config   = require("conflict.config")
+local markers  = require("conflict.markers")
+local mappings = require("conflict.mappings")
+
+local M = {}
+
+---Set up conflict.nvim.
+---
+---@param user_config table? Optional config table. Omitted keys fall back to
+---                          the defaults shown below.
+---
+--- Default config:
+--- ```lua
+--- {
+---   mappings = {
+---     next_start  = "]x",   -- [count] next conflict start  (<<<<<<< HEAD)
+---     prev_start  = "[x",   -- [count] previous conflict start
+---     next_end    = "]X",   -- [count] next conflict end    (>>>>>>> branch)
+---     prev_end    = "[X",   -- [count] previous conflict end
+---     next_marker = "]=",   -- [count] next conflict marker  (any of the four)
+---     prev_marker = "[=",   -- [count] previous conflict marker
+---   },
+--- }
+--- ```
+function M.setup(user_config)
+  local cfg = config.resolve(user_config)
+
+  vim.api.nvim_create_augroup("conflict_nvim", { clear = true })
+
+  vim.api.nvim_create_autocmd({ "BufRead", "BufWritePost" }, {
+    group = "conflict_nvim",
+    callback = function(args)
+      local bufnr = args.buf
+      if markers.buf_has_conflicts(bufnr) then
+        mappings.set(bufnr, cfg.mappings)
+      else
+        mappings.del(bufnr, cfg.mappings)
+      end
+    end,
+  })
+end
+
+return M
