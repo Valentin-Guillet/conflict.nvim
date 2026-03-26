@@ -74,6 +74,7 @@ require("conflict").setup({
 | Mode   | Default | Description |
 |--------|---------|-------------|
 | `o`/`x`| `ax`    | `[count]` full conflict blocks, all markers included |
+| `o`/`x`| `ix`    | `[count]` inner conflict blocks: between `<<<<<<<` and `>>>>>>>` (exclusive) |
 | `o`/`x`| `a=`    | `[count]` conflict sections with their leading marker¹ |
 | `o`/`x`| `i=`    | `[count]` inner conflict sections, no markers |
 
@@ -82,13 +83,13 @@ require("conflict").setup({
 **Sections** inside a conflict block:
 
 ```
-<<<<<<< HEAD          ← start marker  (ax / a= ours / ]= [=)
+<<<<<<< HEAD          ← start marker  (ax / ]= [=)             excluded by ix
 ...ours content...
-||||||| base          ← base marker   (ax / a= base / ]= [=)   diff3 only
+||||||| base          ← base marker   (ax / ix / a= base / ]= [=)
 ...base content...
-=======               ← sep marker    (ax / a= theirs / ]= [=)
+=======               ← sep marker    (ax / ix / a= theirs / ]= [=)
 ...theirs content...
->>>>>>> branch-name   ← stop marker   (ax / a= theirs / ]X [X)
+>>>>>>> branch-name   ← stop marker   (ax / a= theirs / ]X [X)  excluded by ix
 ```
 
 `a=` selection ranges by section:

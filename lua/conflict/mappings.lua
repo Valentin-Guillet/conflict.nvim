@@ -38,12 +38,13 @@ local function set_textobjs(bufnr, to)
       vim.tbl_extend("force", opts, { desc = desc }))
   end
   omap(to.a_conflict, textobj.ax,        "A conflict")
+  omap(to.i_conflict, textobj.ix,        "Inner conflict")
   omap(to.a_section,  textobj.a_section, "A conflict section")
   omap(to.i_section,  textobj.i_section, "Inner conflict section")
 end
 
 local function del_textobjs(bufnr, to)
-  for _, lhs in ipairs({ to.a_conflict, to.a_section, to.i_section }) do
+  for _, lhs in ipairs({ to.a_conflict, to.i_conflict, to.a_section, to.i_section }) do
     pcall(vim.keymap.del, { "o", "x" }, lhs, { buffer = bufnr })
   end
 end

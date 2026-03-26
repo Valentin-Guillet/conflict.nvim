@@ -22,6 +22,7 @@ local M = {}
 ---   },
 ---   textobjects = {
 ---     a_conflict = "ax",    -- [count] full conflict blocks (markers included)
+---     i_conflict = "ix",    -- [count] inner conflict blocks (between <<<<<<< and >>>>>>>, exclusive)
 ---     a_section  = "a=",    -- [count] sections with leading marker (+ trailing for theirs)
 ---     i_section  = "i=",    -- [count] inner sections without markers
 ---   },

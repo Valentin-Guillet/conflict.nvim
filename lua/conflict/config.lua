@@ -11,6 +11,7 @@ M.defaults = {
   },
   textobjects = {
     a_conflict = "ax",  -- full conflict block including all markers
+    i_conflict = "ix",  -- inner conflict: everything between <<<<<<< and >>>>>>> (exclusive)
     a_section  = "a=",  -- one section with its leading marker (and trailing for theirs)
     i_section  = "i=",  -- one section without any markers
   },

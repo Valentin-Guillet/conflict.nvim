@@ -154,6 +154,28 @@ function M.ax(count)
   select_linewise(s, e)
 end
 
+---`ix` – select [count] inner conflicts: everything between `<<<<<<<` and `>>>>>>>`,
+---excluding those two outer markers but including `|||||||` and `=======`.
+---@param count integer
+function M.ix(count)
+  local cursor = vim.api.nvim_win_get_cursor(0)[1]
+  local c = get_conflict_at(cursor) or get_conflict_after(cursor - 1)
+  if not c then return end
+
+  local s = c.start + 1
+  local e = c.stop  - 1
+  if s > e then return end  -- degenerate empty conflict
+
+  for _ = 2, count do
+    local nc = get_conflict_after(c.stop)
+    if not nc then break end
+    e = nc.stop - 1
+    c = nc
+  end
+
+  select_linewise(s, e)
+end
+
 ---`a=` – select [count] conflict sections with their leading marker.
 ---For "theirs" sections the trailing `>>>>>>>` marker is also included.
 ---@param count integer
