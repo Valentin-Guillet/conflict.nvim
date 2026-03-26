@@ -72,31 +72,24 @@ local function make_scratch(name, lines, ft, buftype)
   return bufnr
 end
 
----Attach a BufWriteCmd to `bufnr` that writes its content to `original_file`
----and reloads any other loaded buffer for that file.
-local function attach_write_cmd(bufnr, original_file)
+---Attach a BufWriteCmd to `bufnr` that pushes its lines directly into
+---`orig_bufnr`, leaving the original file untouched on disk.
+---The original buffer becomes modified (unsaved) — the user saves it
+---normally with `:w` when they are done.  This preserves the undo tree
+---of the original buffer and never writes stale content to disk.
+local function attach_write_cmd(bufnr, orig_bufnr)
   vim.api.nvim_create_autocmd("BufWriteCmd", {
     buffer = bufnr,
     callback = function()
-      local content = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-      local ok, err = pcall(vim.fn.writefile, content, original_file)
-      if not ok then
-        vim.notify("conflict.nvim: write failed: " .. tostring(err), vim.log.levels.ERROR)
+      if not vim.api.nvim_buf_is_valid(orig_bufnr) then
+        vim.notify("conflict.nvim: original buffer no longer exists", vim.log.levels.ERROR)
         return
       end
+      local content = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+      vim.api.nvim_buf_set_lines(orig_bufnr, 0, -1, false, content)
       vim.bo[bufnr].modified = false
-      -- Reload the original buffer if it has no unsaved changes.
-      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_loaded(buf)
-          and vim.api.nvim_buf_get_name(buf) == original_file
-          and buf ~= bufnr
-          and not vim.bo[buf].modified
-        then
-          vim.api.nvim_buf_call(buf, function() vim.cmd("edit!") end)
-        end
-      end
       vim.notify(
-        "Written to " .. vim.fn.fnamemodify(original_file, ":~:."),
+        "Applied to " .. vim.fn.fnamemodify(vim.api.nvim_buf_get_name(orig_bufnr), ":~:."),
         vim.log.levels.INFO
       )
     end,
@@ -229,7 +222,7 @@ function M.open(mode, left_choice, toggle_base_key)
   local left_bufnr  = make_scratch("[" .. left_choice  .. "] " .. fname, left_lines,  ft, "acwrite")
   local right_bufnr = make_scratch("[" .. right_choice .. "] " .. fname, right_lines, ft)
 
-  attach_write_cmd(left_bufnr, original_file)
+  attach_write_cmd(left_bufnr, orig_bufnr)
 
   -- Open a new tab.  Remove the empty buffer tabnew inserts.
   vim.cmd("tabnew")
