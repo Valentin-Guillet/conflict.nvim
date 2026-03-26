@@ -48,10 +48,17 @@ require("conflict").setup({
     next_marker = "]=",   -- [count] next conflict marker  (any marker)
     prev_marker = "[=",   -- [count] previous conflict marker
   },
+  textobjects = {
+    a_conflict = "ax",    -- [count] full conflict blocks (markers included)
+    a_section  = "a=",    -- [count] sections with leading marker (+ trailing for theirs)
+    i_section  = "i=",    -- [count] inner sections without markers
+  },
 })
 ```
 
 ## Mappings
+
+### Navigation
 
 | Mode | Default | Description |
 |------|---------|-------------|
@@ -62,17 +69,35 @@ require("conflict").setup({
 | `n`  | `]=`    | Go to `[count]` next conflict marker (any of the four) |
 | `n`  | `[=`    | Go to `[count]` previous conflict marker |
 
-Conflict markers recognised:
+### Text objects
+
+| Mode   | Default | Description |
+|--------|---------|-------------|
+| `o`/`x`| `ax`    | `[count]` full conflict blocks, all markers included |
+| `o`/`x`| `a=`    | `[count]` conflict sections with their leading marker¹ |
+| `o`/`x`| `i=`    | `[count]` inner conflict sections, no markers |
+
+¹ For the *theirs* section, the trailing `>>>>>>>` line is also included.
+
+**Sections** inside a conflict block:
 
 ```
-<<<<<<< HEAD          ← start  (]x / [x)
-...ours...
-||||||| base          ← base   (]= / [= only)
-...base...
-=======               ← sep    (]= / [= only)
-...theirs...
->>>>>>> branch-name   ← end    (]X / [X)
+<<<<<<< HEAD          ← start marker  (ax / a= ours / ]= [=)
+...ours content...
+||||||| base          ← base marker   (ax / a= base / ]= [=)   diff3 only
+...base content...
+=======               ← sep marker    (ax / a= theirs / ]= [=)
+...theirs content...
+>>>>>>> branch-name   ← stop marker   (ax / a= theirs / ]X [X)
 ```
+
+`a=` selection ranges by section:
+
+| Section | `a=` selects                   | `i=` selects         |
+|---------|--------------------------------|----------------------|
+| ours    | `<<<<<<<` … line before next marker | ours content only |
+| base    | `|||||||` … line before `=======`   | base content only |
+| theirs  | `=======` … `>>>>>>>`               | theirs content only |
 
 ## How it works
 

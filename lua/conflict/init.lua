@@ -20,6 +20,11 @@ local M = {}
 ---     next_marker = "]=",   -- [count] next conflict marker  (any of the four)
 ---     prev_marker = "[=",   -- [count] previous conflict marker
 ---   },
+---   textobjects = {
+---     a_conflict = "ax",    -- [count] full conflict blocks (markers included)
+---     a_section  = "a=",    -- [count] sections with leading marker (+ trailing for theirs)
+---     i_section  = "i=",    -- [count] inner sections without markers
+---   },
 --- }
 --- ```
 function M.setup(user_config)
@@ -32,9 +37,9 @@ function M.setup(user_config)
     callback = function(args)
       local bufnr = args.buf
       if markers.buf_has_conflicts(bufnr) then
-        mappings.set(bufnr, cfg.mappings)
+        mappings.set(bufnr, cfg)
       else
-        mappings.del(bufnr, cfg.mappings)
+        mappings.del(bufnr, cfg)
       end
     end,
   })

@@ -9,7 +9,7 @@ M.STOP  = "^>>>>>>>"
 
 -- Combined pattern using \v (very magic) for readability.
 -- \| in very-magic mode is a literal pipe; | is alternation.
-M.ANY = "\\v^(<{7}|\\|{7}|={7}|>{7})"
+M.ANY = [[\v^%(\<{7}|\|{7}|\={7}|\>{7})]]
 
 ---Returns true when *bufnr* contains at least one conflict start marker.
 ---@param bufnr integer

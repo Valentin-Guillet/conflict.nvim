@@ -9,6 +9,11 @@ M.defaults = {
     next_marker = "]=",
     prev_marker = "[=",
   },
+  textobjects = {
+    a_conflict = "ax",  -- full conflict block including all markers
+    a_section  = "a=",  -- one section with its leading marker (and trailing for theirs)
+    i_section  = "i=",  -- one section without any markers
+  },
 }
 
 ---Merge user config over the defaults.
