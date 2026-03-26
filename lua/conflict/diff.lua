@@ -131,6 +131,7 @@ local function toggle_base()
   end
 
   -- Open base in a new vertical split to the right of the rightmost window.
+  local cur_win   = vim.api.nvim_get_current_win()
   local fname     = vim.fn.fnamemodify(state.original_file, ":t")
   local base_bufnr = make_scratch("[base] " .. fname, state.base_lines, state.ft)
   vim.bo[base_bufnr].modifiable = false
@@ -148,12 +149,18 @@ local function toggle_base()
   vim.cmd("vsplit")
   vim.api.nvim_win_set_buf(0, base_bufnr)
 
-  -- q closes the base split (like a help buffer).
-  vim.keymap.set("n", "q", "<cmd>close<cr>", {
-    buffer  = base_bufnr,
-    silent  = true,
-    desc    = "Diff: close base reference split",
-  })
+  -- q and <leader>b close the base split (like a help buffer).
+  for _, key in ipairs({ "q", "<leader>b" }) do
+    vim.keymap.set("n", key, "<cmd>close<cr>", {
+      buffer  = base_bufnr,
+      silent  = true,
+      nowait  = true,
+      desc    = "Diff: close base reference split",
+    })
+  end
+
+  -- Restore focus to the window that was active before opening base.
+  vim.api.nvim_set_current_win(cur_win)
 
   state.base_bufnr = base_bufnr
 end
@@ -276,6 +283,7 @@ function M.open(mode, left_choice, toggle_base_key)
       vim.keymap.set("n", toggle_base_key, toggle_base, {
         buffer  = bufnr,
         silent  = true,
+        nowait  = true,
         desc    = "Diff: toggle base reference split",
       })
     end
