@@ -22,6 +22,7 @@ local M = {}
 ---     prev_end    = "[X",   -- [count] previous conflict end
 ---     next_marker = "]=",   -- [count] next conflict marker  (any of the four)
 ---     prev_marker = "[=",   -- [count] previous conflict marker
+---     qf          = "<leader>gcq", -- populate quickfix with all repo conflicts
 ---   },
 ---   textobjects = {
 ---     a_conflict = "ax",    -- [count] full conflict blocks (markers included)
@@ -40,6 +41,13 @@ local M = {}
 --- ```
 function M.setup(user_config)
   local cfg = config.resolve(user_config)
+
+  -- Global mapping: populate quickfix with all conflicts in the repository.
+  if cfg.mappings.qf then
+    vim.keymap.set("n", cfg.mappings.qf, function()
+      require("conflict.qf").populate()
+    end, { desc = "Conflicts: populate quickfix list" })
+  end
 
   vim.api.nvim_create_augroup("conflict_nvim", { clear = true })
 

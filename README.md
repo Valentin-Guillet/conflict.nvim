@@ -79,6 +79,7 @@ require("conflict").setup({
 | `n`  | `]=`    | Go to `[count]` next conflict marker (any of the four) |
 | `n`  | `[=`    | Go to `[count]` previous conflict marker |
 | `n`  | `%`     | Cycle to next conflict marker (via matchit / vim-matchup) |
+| `n`  | `<leader>gcq` | Populate quickfix list with all conflicts in the repository |
 
 ### Text objects
 

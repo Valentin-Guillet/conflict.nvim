@@ -11,6 +11,7 @@ M.defaults = {
     prev_end    = "[X",
     next_marker = "]=",
     prev_marker = "[=",
+    qf          = "<leader>gcq",  -- populate quickfix with all repo conflicts
   },
   textobjects = {
     a_conflict = "ax",  -- full conflict block including all markers
