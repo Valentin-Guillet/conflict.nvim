@@ -90,7 +90,27 @@ require("conflict").setup({
 | `o`/`x`| `a=`    | `[count]` conflict sections with their leading marker¹ |
 | `o`/`x`| `i=`    | `[count]` inner conflict sections, no markers |
 
-### Resolve
+### Two-way diff
+
+Opens a new tab with two diff-enabled scratch buffers so you can use `:diffget` / `:diffput` to resolve conflicts visually.
+
+| Mode | Default | Description |
+|------|---------|-------------|
+| `n`  | `<leader>gcs` | Single conflict: left = **ours**, right = **theirs** |
+| `n`  | `<leader>gcS` | Whole file: left = **ours**, right = **theirs** |
+| `n`  | `<leader>gcr` | Single conflict: left = **theirs**, right = **ours** |
+| `n`  | `<leader>gcR` | Whole file: left = **theirs**, right = **ours** |
+
+**Inside the diff tab:**
+
+- `:w` on the **left** buffer writes the resolved content back to the original file and reloads it.
+- The **right** buffer is a free-form draft; it is never written automatically.
+- `<leader>gcb` toggles a read-only **base** reference split to the right (diff3 only; notifies when no base is available). Press again to close it.
+- Closing the tab (`:tabclose`, etc.) discards any unsaved changes; the original file is unchanged unless `:w` was called.
+
+For single-conflict mode, only the current conflict differs between the two buffers — all other conflicts are identical in both, so the diff stays focused.
+
+
 
 All resolve mappings work from anywhere inside a conflict block.
 Each replaces the **entire** conflict (all four marker lines + content) with the chosen section(s), leaving no markers behind.

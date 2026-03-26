@@ -27,6 +27,14 @@ M.defaults = {
     both   = { "<leader>gca", "<leader>gc+" },
     cursor = { "<leader>gc.", "<leader>gcc" },
   },
+  -- Two-way diff mappings (open a new diff tab for conflict resolution).
+  diff = {
+    ours_left_single   = "<leader>gcs",  -- single conflict: left = ours,   right = theirs
+    ours_left_whole    = "<leader>gcS",  -- whole file:      left = ours,   right = theirs
+    theirs_left_single = "<leader>gcr",  -- single conflict: left = theirs, right = ours
+    theirs_left_whole  = "<leader>gcR",  -- whole file:      left = theirs, right = ours
+    toggle_base        = "<leader>gcb",  -- (inside diff tab) toggle base reference split
+  },
 }
 
 ---Merge user config over the defaults.

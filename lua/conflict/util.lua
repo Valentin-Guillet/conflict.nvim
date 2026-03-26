@@ -23,6 +23,9 @@ local function parse_conflict(lines, start_line)
   return { start = start_line, base = base_line, sep = sep_line, stop = stop_line }
 end
 
+-- Also exposed publicly so callers with a pre-fetched lines table can use it
+-- directly without going through the nvim API.
+M.parse_conflict = parse_conflict
 ---Return the conflict that contains `cursor_line`, or nil.
 ---@param cursor_line integer
 ---@return table|nil

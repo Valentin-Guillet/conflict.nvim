@@ -37,6 +37,13 @@ local M = {}
 ---     both   = { "<leader>gca", "<leader>gc+" },
 ---     cursor = { "<leader>gc.", "<leader>gcc" },
 ---   },
+---   diff = {
+---     ours_left_single   = "<leader>gcs",  -- single conflict: left = ours,   right = theirs
+---     ours_left_whole    = "<leader>gcS",  -- whole file:      left = ours,   right = theirs
+---     theirs_left_single = "<leader>gcr",  -- single conflict: left = theirs, right = ours
+---     theirs_left_whole  = "<leader>gcR",  -- whole file:      left = theirs, right = ours
+---     toggle_base        = "<leader>gcb",  -- (inside diff tab) toggle base reference split
+---   },
 --- }
 --- ```
 function M.setup(user_config)

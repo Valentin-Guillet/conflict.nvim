@@ -1,6 +1,7 @@
 local nav     = require("conflict.nav")
 local textobj = require("conflict.textobj")
 local resolve = require("conflict.resolve")
+local diff_mod = require("conflict.diff")
 
 local M = {}
 
@@ -128,6 +129,31 @@ local function del_resolve(bufnr, res)
   end
 end
 
+-- ─── two-way diff (Normal mode) ──────────────────────────────────────────────
+
+local function set_diff_maps(bufnr, d)
+  local opts = { buffer = bufnr, silent = true }
+  local function dmap(lhs, mode, left, desc)
+    if not lhs then return end
+    vim.keymap.set("n", lhs, function()
+      diff_mod.open(mode, left, d.toggle_base)
+    end, vim.tbl_extend("force", opts, { desc = desc }))
+  end
+  dmap(d.ours_left_single,   "single", "ours",   "Diff: solve conflict (ours | theirs)")
+  dmap(d.ours_left_whole,    "whole",  "ours",   "Diff: solve file (ours | theirs)")
+  dmap(d.theirs_left_single, "single", "theirs", "Diff: solve conflict (theirs | ours)")
+  dmap(d.theirs_left_whole,  "whole",  "theirs", "Diff: solve file (theirs | ours)")
+end
+
+local function del_diff_maps(bufnr, d)
+  for _, lhs in ipairs({
+    d.ours_left_single, d.ours_left_whole,
+    d.theirs_left_single, d.theirs_left_whole,
+  }) do
+    if lhs then pcall(vim.keymap.del, "n", lhs, { buffer = bufnr }) end
+  end
+end
+
 -- ─── which-key integration ───────────────────────────────────────────────────
 
 ---Register `<leader>gc` as a "conflict" group in which-key v3+ (if installed).
@@ -150,6 +176,7 @@ function M.set(bufnr, cfg)
   set_nav(bufnr, cfg.mappings, cfg.navigation_message)
   set_textobjs(bufnr, cfg.textobjects)
   set_resolve(bufnr, cfg.resolve)
+  set_diff_maps(bufnr, cfg.diff)
 end
 
 ---Remove all buffer-local conflict keymaps.
@@ -159,6 +186,7 @@ function M.del(bufnr, cfg)
   del_nav(bufnr, cfg.mappings)
   del_textobjs(bufnr, cfg.textobjects)
   del_resolve(bufnr, cfg.resolve)
+  del_diff_maps(bufnr, cfg.diff)
 end
 
 return M
