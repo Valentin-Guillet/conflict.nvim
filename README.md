@@ -40,6 +40,9 @@ fall back to the defaults shown below.
 
 ```lua
 require("conflict").setup({
+  -- Show "Conflict N of M" after each navigation keymap.
+  -- Defaults to true when 'S' is absent from 'shortmess' (same convention as gitsigns).
+  navigation_message = true,  -- or false to silence
   mappings = {
     next_start  = "]x",   -- [count] next conflict start   (<<<<<<< HEAD)
     prev_start  = "[x",   -- [count] previous conflict start

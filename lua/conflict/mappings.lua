@@ -5,11 +5,38 @@ local M = {}
 
 -- ─── navigation (Normal mode) ─────────────────────────────────────────────────
 
-local function set_nav(bufnr, maps)
+---Return the 1-based index of the conflict the cursor is currently at or inside,
+---and the total number of conflicts in the buffer.
+---"Current" is determined by the nearest `<<<<<<<` at or above the cursor.
+---@return integer current, integer total
+local function conflict_position()
+  local lines       = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local cursor_line = vim.api.nvim_win_get_cursor(0)[1]
+  local total, current = 0, 0
+  for l, text in ipairs(lines) do
+    if text:match("^<<<<<<<") then
+      total = total + 1
+      if l <= cursor_line then current = total end
+    end
+  end
+  return current, total
+end
+
+local function set_nav(bufnr, maps, show_msg)
   local opts = { buffer = bufnr, silent = true }
   local function nmap(lhs, fn, desc)
-    vim.keymap.set("n", lhs, function() fn(vim.v.count1) end,
-      vim.tbl_extend("force", opts, { desc = desc }))
+    vim.keymap.set("n", lhs, function()
+      fn(vim.v.count1)
+      if show_msg then
+        local cur, tot = conflict_position()
+        if tot > 0 then
+          vim.api.nvim_echo(
+            { { ("Conflict %d of %d"):format(cur, tot), "None" } },
+            false, {}
+          )
+        end
+      end
+    end, vim.tbl_extend("force", opts, { desc = desc }))
   end
   nmap(maps.next_start,  nav.next_start,  "Next conflict start")
   nmap(maps.prev_start,  nav.prev_start,  "Previous conflict start")
@@ -58,7 +85,7 @@ end
 ---@param bufnr integer
 ---@param cfg table  resolved config from conflict.config
 function M.set(bufnr, cfg)
-  set_nav(bufnr, cfg.mappings)
+  set_nav(bufnr, cfg.mappings, cfg.navigation_message)
   set_textobjs(bufnr, cfg.textobjects)
 end
 

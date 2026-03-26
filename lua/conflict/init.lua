@@ -12,6 +12,9 @@ local M = {}
 --- Default config:
 --- ```lua
 --- {
+---   -- Show "Conflict N of M" in the cmdline after each navigation.
+---   -- Defaults to true when 'S' is absent from 'shortmess'.
+---   navigation_message = not vim.o.shortmess:find("S", 1, true),
 ---   mappings = {
 ---     next_start  = "]x",   -- [count] next conflict start  (<<<<<<< HEAD)
 ---     prev_start  = "[x",   -- [count] previous conflict start

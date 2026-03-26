@@ -1,6 +1,9 @@
 local M = {}
 
 M.defaults = {
+  -- When true, display "Conflict N of M" after each navigation.
+  -- nil means: derive from 'shortmess' at setup() time (true when 'S' is absent).
+  navigation_message = nil,
   mappings = {
     next_start  = "]x",
     prev_start  = "[x",
@@ -18,10 +21,17 @@ M.defaults = {
 }
 
 ---Merge user config over the defaults.
+---`navigation_message` is resolved from 'shortmess' when not explicitly set.
 ---@param user_config table?
 ---@return table
 function M.resolve(user_config)
-  return vim.tbl_deep_extend("force", M.defaults, user_config or {})
+  user_config = user_config or {}
+  local resolved = vim.tbl_deep_extend("force", M.defaults, user_config)
+  if resolved.navigation_message == nil then
+    -- Show messages by default unless the user has opted out via 'S' in shortmess.
+    resolved.navigation_message = not vim.o.shortmess:find("S", 1, true)
+  end
+  return resolved
 end
 
 return M
