@@ -4,6 +4,25 @@ local resolve = require("conflict.resolve")
 
 local M = {}
 
+-- ─── dot-repeat support ───────────────────────────────────────────────────────
+-- `_resolve_repeat` holds the last resolve action so that the operatorfunc
+-- handler below can replay it when the user presses `.`.
+local _resolve_repeat = nil
+
+-- Registered as a global so it can be referenced via `v:lua` in operatorfunc.
+_G._conflict_nvim_resolve_repeat = function(_motion_type)
+  if _resolve_repeat then _resolve_repeat() end
+end
+
+---Wrap `fn` so that invoking it sets up `g@l`-based dot-repeat.
+local function repeatable(fn)
+  return function()
+    _resolve_repeat = fn
+    vim.o.operatorfunc = "v:lua._conflict_nvim_resolve_repeat"
+    vim.api.nvim_feedkeys("g@l", "n", false)
+  end
+end
+
 -- ─── navigation (Normal mode) ─────────────────────────────────────────────────
 
 ---Return the 1-based index of the conflict the cursor is currently at or inside,
@@ -94,11 +113,11 @@ local function set_resolve(bufnr, res)
       vim.keymap.set("n", lhs, fn, vim.tbl_extend("force", opts, { desc = desc }))
     end
   end
-  rmap(res.ours,   function() resolve.choose("ours")   end, "Resolve: keep ours")
-  rmap(res.base,   function() resolve.choose("base")   end, "Resolve: keep base")
-  rmap(res.theirs, function() resolve.choose("theirs") end, "Resolve: keep theirs")
-  rmap(res.both,   function() resolve.choose("both")   end, "Resolve: keep both")
-  rmap(res.cursor, function() resolve.choose_cursor()  end, "Resolve: keep section under cursor")
+  rmap(res.ours,   repeatable(function() resolve.choose("ours")   end), "Resolve: keep ours")
+  rmap(res.base,   repeatable(function() resolve.choose("base")   end), "Resolve: keep base")
+  rmap(res.theirs, repeatable(function() resolve.choose("theirs") end), "Resolve: keep theirs")
+  rmap(res.both,   repeatable(function() resolve.choose("both")   end), "Resolve: keep both")
+  rmap(res.cursor, repeatable(function() resolve.choose_cursor()  end), "Resolve: keep section under cursor")
 end
 
 local function del_resolve(bufnr, res)
