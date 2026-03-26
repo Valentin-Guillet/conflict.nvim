@@ -24,10 +24,10 @@ end
 
 local function set_nav(bufnr, maps, show_msg)
   local opts = { buffer = bufnr, silent = true }
-  local function nmap(lhs, fn, desc)
+  local function nmap(lhs, fn, desc, msg)
     vim.keymap.set("n", lhs, function()
       fn(vim.v.count1)
-      if show_msg then
+      if msg and show_msg then
         local cur, tot = conflict_position()
         if tot > 0 then
           vim.api.nvim_echo(
@@ -38,12 +38,12 @@ local function set_nav(bufnr, maps, show_msg)
       end
     end, vim.tbl_extend("force", opts, { desc = desc }))
   end
-  nmap(maps.next_start,  nav.next_start,  "Next conflict start")
-  nmap(maps.prev_start,  nav.prev_start,  "Previous conflict start")
-  nmap(maps.next_end,    nav.next_end,    "Next conflict end")
-  nmap(maps.prev_end,    nav.prev_end,    "Previous conflict end")
-  nmap(maps.next_marker, nav.next_marker, "Next conflict marker")
-  nmap(maps.prev_marker, nav.prev_marker, "Previous conflict marker")
+  nmap(maps.next_start,  nav.next_start,  "Next conflict start",   true)
+  nmap(maps.prev_start,  nav.prev_start,  "Previous conflict start", true)
+  nmap(maps.next_end,    nav.next_end,    "Next conflict end",     true)
+  nmap(maps.prev_end,    nav.prev_end,    "Previous conflict end", true)
+  nmap(maps.next_marker, nav.next_marker, "Next conflict marker",  false)
+  nmap(maps.prev_marker, nav.prev_marker, "Previous conflict marker", false)
   -- Set b:match_words so matchit / vim-matchup cycle through conflict markers.
   vim.api.nvim_buf_set_var(bufnr, "match_words", "^<<<<<<<:^|||||||:^=======:^>>>>>>>")
 end
