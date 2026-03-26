@@ -242,6 +242,27 @@ function M.open(mode, left_choice, toggle_base_key)
     ft            = ft,
   }
 
+  -- Close the whole tab when either scratch buffer is closed.
+  -- vim.schedule defers execution until after the wipeout completes.
+  for _, bufnr in ipairs({ left_bufnr, right_bufnr }) do
+    vim.api.nvim_create_autocmd("BufWipeout", {
+      buffer = bufnr,
+      callback = function()
+        vim.schedule(function()
+          local state = diff_tabs[tab]
+          if not state then return end  -- already cleaned up
+          for _, b in ipairs({ state.left_bufnr, state.right_bufnr, state.base_bufnr }) do
+            if b and vim.api.nvim_buf_is_valid(b) then
+              pcall(vim.api.nvim_buf_delete, b, { force = true })
+            end
+          end
+          -- Neovim closes the tab automatically once all its windows are gone.
+          -- TabClosed will handle the diff_tabs cleanup.
+        end)
+      end,
+    })
+  end
+
   -- Set up toggle-base keymap on both scratch buffers (if a key is configured).
   if toggle_base_key then
     for _, bufnr in ipairs({ left_bufnr, right_bufnr }) do
