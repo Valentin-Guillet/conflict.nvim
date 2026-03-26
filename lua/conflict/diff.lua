@@ -148,6 +148,7 @@ local function toggle_base()
   vim.api.nvim_set_current_win(rightmost)
   vim.cmd("vsplit")
   vim.api.nvim_win_set_buf(0, base_bufnr)
+  vim.cmd("diffthis")  -- sync scrolling with left/right; base is read-only so dp/do on it are harmless
 
   -- q and <leader>b close the base split (like a help buffer).
   for _, key in ipairs({ "q", "<leader>b" }) do
@@ -288,6 +289,16 @@ function M.open(mode, left_choice, toggle_base_key)
       })
     end
   end
+
+  -- Override do/dp on both diff buffers to always target each other, so that
+  -- opening the base buffer (a third diff window) does not make the commands
+  -- ambiguous or route changes through the base.
+  local function diffget(from) vim.cmd("diffget " .. from) end
+  local function diffput(to)   vim.cmd("diffput "  .. to)  end
+  vim.keymap.set("n", "do", function() diffget(right_bufnr) end, { buffer = left_bufnr,  desc = "Diff: get from right" })
+  vim.keymap.set("n", "dp", function() diffput(right_bufnr) end, { buffer = left_bufnr,  desc = "Diff: put to right"  })
+  vim.keymap.set("n", "do", function() diffget(left_bufnr)  end, { buffer = right_bufnr, desc = "Diff: get from left" })
+  vim.keymap.set("n", "dp", function() diffput(left_bufnr)  end, { buffer = right_bufnr, desc = "Diff: put to left"   })
 
   -- Position both windows at the start of the resolved conflict.
   local cursor_row = target
