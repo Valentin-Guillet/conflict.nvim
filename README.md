@@ -68,6 +68,7 @@ require("conflict").setup({
 | `n`  | `[X`    | Go to `[count]` previous end of a conflict |
 | `n`  | `]=`    | Go to `[count]` next conflict marker (any of the four) |
 | `n`  | `[=`    | Go to `[count]` previous conflict marker |
+| `n`  | `%`     | Cycle to next conflict marker (via matchit / vim-matchup) |
 
 ### Text objects
 
@@ -103,6 +104,7 @@ require("conflict").setup({
 ## How it works
 
 An autocommand on `BufRead` and `BufWritePost` checks whether the buffer
-contains a `<<<<<<<` marker.  If it does, the six buffer-local keymaps are
-installed; if not (e.g. after resolving the last conflict and saving), they are
-removed.
+contains a `<<<<<<<` marker.  If it does, the buffer-local keymaps are
+installed and `b:match_words` is set so that **matchit** / **vim-matchup** can
+cycle through conflict markers with `%`; if not (e.g. after resolving the last
+conflict and saving), they are removed.

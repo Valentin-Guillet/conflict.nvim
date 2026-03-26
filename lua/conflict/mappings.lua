@@ -17,6 +17,8 @@ local function set_nav(bufnr, maps)
   nmap(maps.prev_end,    nav.prev_end,    "Previous conflict end")
   nmap(maps.next_marker, nav.next_marker, "Next conflict marker")
   nmap(maps.prev_marker, nav.prev_marker, "Previous conflict marker")
+  -- Set b:match_words so matchit / vim-matchup cycle through conflict markers.
+  vim.api.nvim_buf_set_var(bufnr, "match_words", "^<<<<<<<:^|||||||:^=======:^>>>>>>>")
 end
 
 local function del_nav(bufnr, maps)
@@ -27,6 +29,7 @@ local function del_nav(bufnr, maps)
   }) do
     pcall(vim.keymap.del, "n", lhs, { buffer = bufnr })
   end
+  pcall(vim.api.nvim_buf_del_var, bufnr, "match_words")
 end
 
 -- ─── text objects (operator-pending + visual) ────────────────────────────────

@@ -27,7 +27,6 @@ end
 local function get_conflict_at(cursor_line)
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
 
-  -- Walk backward from cursor to find the nearest <<<<<<<.
   local start_line
   for l = cursor_line, 1, -1 do
     if lines[l]:match("^<<<<<<<") then
