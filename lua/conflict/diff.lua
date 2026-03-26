@@ -60,9 +60,9 @@ end
 
 -- ─── scratch buffer helpers ───────────────────────────────────────────────────
 
-local function make_scratch(name, lines, ft)
+local function make_scratch(name, lines, ft, buftype)
   local bufnr = vim.api.nvim_create_buf(true, true)
-  vim.bo[bufnr].buftype   = "nofile"
+  vim.bo[bufnr].buftype   = buftype or "nofile"
   vim.bo[bufnr].bufhidden = "wipe"
   vim.bo[bufnr].swapfile  = false
   vim.bo[bufnr].filetype  = ft
@@ -208,8 +208,9 @@ function M.open(mode, left_choice, toggle_base_key)
   local base_lines   = make_version(orig_lines, "base",       target)
   -- base_lines is nil when no base section exists — toggle_base will notify.
 
-  local fname      = vim.fn.fnamemodify(original_file, ":t")
-  local left_bufnr  = make_scratch("[" .. left_choice  .. "] " .. fname, left_lines,  ft)
+  -- Left buffer uses "acwrite" so :w triggers BufWriteCmd instead of E382.
+  -- Right and base buffers stay as "nofile" (no write path needed).
+  local left_bufnr  = make_scratch("[" .. left_choice  .. "] " .. fname, left_lines,  ft, "acwrite")
   local right_bufnr = make_scratch("[" .. right_choice .. "] " .. fname, right_lines, ft)
 
   attach_write_cmd(left_bufnr, original_file)
