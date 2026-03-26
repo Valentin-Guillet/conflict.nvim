@@ -18,6 +18,14 @@ M.defaults = {
     a_section  = "a=",  -- one section with its leading marker (and trailing for theirs)
     i_section  = "i=",  -- one section without any markers
   },
+  -- Resolve mappings: each value may be a string or a list of strings.
+  resolve = {
+    ours   = { "<leader>gco", "<leader>gc<" },
+    base   = { "<leader>gcb", "<leader>gc|" },
+    theirs = { "<leader>gct", "<leader>gc>" },
+    both   = { "<leader>gca", "<leader>gc+" },
+    cursor = "<leader>gc.",
+  },
 }
 
 ---Merge user config over the defaults.

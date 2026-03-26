@@ -1,5 +1,6 @@
 local nav     = require("conflict.nav")
 local textobj = require("conflict.textobj")
+local resolve = require("conflict.resolve")
 
 local M = {}
 
@@ -79,6 +80,35 @@ local function del_textobjs(bufnr, to)
   end
 end
 
+-- ─── resolve (Normal mode) ───────────────────────────────────────────────────
+
+---Normalise a resolve lhs value to a list (string → {string}, table → table).
+local function lhs_list(v)
+  return type(v) == "table" and v or { v }
+end
+
+local function set_resolve(bufnr, res)
+  local opts = { buffer = bufnr, silent = true }
+  local function rmap(lhs_or_list, fn, desc)
+    for _, lhs in ipairs(lhs_list(lhs_or_list)) do
+      vim.keymap.set("n", lhs, fn, vim.tbl_extend("force", opts, { desc = desc }))
+    end
+  end
+  rmap(res.ours,   function() resolve.choose("ours")   end, "Resolve: keep ours")
+  rmap(res.base,   function() resolve.choose("base")   end, "Resolve: keep base")
+  rmap(res.theirs, function() resolve.choose("theirs") end, "Resolve: keep theirs")
+  rmap(res.both,   function() resolve.choose("both")   end, "Resolve: keep both")
+  rmap(res.cursor, function() resolve.choose_cursor()  end, "Resolve: keep section under cursor")
+end
+
+local function del_resolve(bufnr, res)
+  for _, v in ipairs({ res.ours, res.base, res.theirs, res.both, res.cursor }) do
+    for _, lhs in ipairs(lhs_list(v)) do
+      pcall(vim.keymap.del, "n", lhs, { buffer = bufnr })
+    end
+  end
+end
+
 -- ─── public API ───────────────────────────────────────────────────────────────
 
 ---Install all buffer-local conflict keymaps (navigation + text objects).
@@ -87,6 +117,7 @@ end
 function M.set(bufnr, cfg)
   set_nav(bufnr, cfg.mappings, cfg.navigation_message)
   set_textobjs(bufnr, cfg.textobjects)
+  set_resolve(bufnr, cfg.resolve)
 end
 
 ---Remove all buffer-local conflict keymaps.
@@ -95,6 +126,7 @@ end
 function M.del(bufnr, cfg)
   del_nav(bufnr, cfg.mappings)
   del_textobjs(bufnr, cfg.textobjects)
+  del_resolve(bufnr, cfg.resolve)
 end
 
 return M

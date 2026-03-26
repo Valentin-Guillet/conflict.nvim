@@ -56,6 +56,13 @@ require("conflict").setup({
     a_section  = "a=",    -- [count] sections with leading marker (+ trailing for theirs)
     i_section  = "i=",    -- [count] inner sections without markers
   },
+  resolve = {
+    ours   = { "<leader>gco", "<leader>gc<" },
+    base   = { "<leader>gcb", "<leader>gc|" },
+    theirs = { "<leader>gct", "<leader>gc>" },
+    both   = { "<leader>gca", "<leader>gc+" },
+    cursor = "<leader>gc.",
+  },
 })
 ```
 
@@ -82,7 +89,21 @@ require("conflict").setup({
 | `o`/`x`| `a=`    | `[count]` conflict sections with their leading marker¹ |
 | `o`/`x`| `i=`    | `[count]` inner conflict sections, no markers |
 
-¹ For the *theirs* section, the trailing `>>>>>>>` line is also included.
+### Resolve
+
+All resolve mappings work from anywhere inside a conflict block.
+Each replaces the **entire** conflict (all four marker lines + content) with the chosen section(s), leaving no markers behind.
+
+| Mode | Default | Description |
+|------|---------|-------------|
+| `n`  | `<leader>gco` / `<leader>gc<` | Keep **ours** (`<<<<<<<` side) |
+| `n`  | `<leader>gcb` / `<leader>gc\|` | Keep **base** (diff3 `\|\|\|\|\|\|\|` side) |
+| `n`  | `<leader>gct` / `<leader>gc>` | Keep **theirs** (`>>>>>>>` side) |
+| `n`  | `<leader>gca` / `<leader>gc+` | Keep **both** (ours then theirs, no markers) |
+| `n`  | `<leader>gc.` | Keep the **section under the cursor** |
+
+Each `resolve` key accepts a string or a list of strings, so you can assign as many or as few keys as you like.
+
 
 **Sections** inside a conflict block:
 

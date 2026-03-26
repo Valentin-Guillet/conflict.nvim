@@ -29,6 +29,13 @@ local M = {}
 ---     a_section  = "a=",    -- [count] sections with leading marker (+ trailing for theirs)
 ---     i_section  = "i=",    -- [count] inner sections without markers
 ---   },
+---   resolve = {
+---     ours   = { "<leader>gco", "<leader>gc<" },
+---     base   = { "<leader>gcb", "<leader>gc|" },
+---     theirs = { "<leader>gct", "<leader>gc>" },
+---     both   = { "<leader>gca", "<leader>gc+" },
+---     cursor = "<leader>gc.",
+---   },
 --- }
 --- ```
 function M.setup(user_config)
