@@ -109,6 +109,15 @@ local function del_resolve(bufnr, res)
   end
 end
 
+-- ─── which-key integration ───────────────────────────────────────────────────
+
+---Register `<leader>gc` as a "conflict" group in which-key v3+ (if installed).
+local function setup_whichkey(bufnr)
+  local ok, wk = pcall(require, "which-key")
+  if not ok then return end
+  wk.add({ { "<leader>gc", group = "conflict", buffer = bufnr } })
+end
+
 -- ─── public API ───────────────────────────────────────────────────────────────
 
 ---Install all buffer-local conflict keymaps (navigation + text objects).
@@ -118,6 +127,7 @@ function M.set(bufnr, cfg)
   set_nav(bufnr, cfg.mappings, cfg.navigation_message)
   set_textobjs(bufnr, cfg.textobjects)
   set_resolve(bufnr, cfg.resolve)
+  setup_whichkey(bufnr)
 end
 
 ---Remove all buffer-local conflict keymaps.
