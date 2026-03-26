@@ -107,6 +107,7 @@ Opens a new tab with two diff-enabled scratch buffers so you can use `:diffget` 
 - The **right** buffer is a free-form draft; it is never written automatically.
 - `<leader>b` toggles a read-only **base** reference split to the right (diff3 only; notifies when no base is available). Press again to close it. Press `q` inside the base split to close it.
 - Closing the tab (`:tabclose`, etc.) discards any unsaved changes; the original file is unchanged unless `:w` was called.
+- When the diff tab is the last remaining tabpage, Neovim quits automatically (`close_if_last = true`; set to `false` to disable).
 
 For single-conflict mode, only the current conflict differs between the two buffers — all other conflicts are identical in both, so the diff stays focused.
 

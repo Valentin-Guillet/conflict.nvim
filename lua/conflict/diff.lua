@@ -169,14 +169,28 @@ end
 vim.api.nvim_create_autocmd("TabClosed", {
   callback = function(args)
     local tab = tonumber(args.match)
-    if not diff_tabs[tab] then return end
-    local state = diff_tabs[tab]
-    diff_tabs[tab] = nil
-    -- Scratch buffers with bufhidden=wipe are already cleaned up by Neovim;
-    -- only the base buffer (created later) might still be valid.
-    if state.base_bufnr and vim.api.nvim_buf_is_valid(state.base_bufnr) then
-      pcall(vim.api.nvim_buf_delete, state.base_bufnr, { force = true })
+    if diff_tabs[tab] then
+      local state = diff_tabs[tab]
+      diff_tabs[tab] = nil
+      -- Scratch buffers with bufhidden=wipe are already cleaned up by Neovim;
+      -- only the base buffer (created later) might still be valid.
+      if state.base_bufnr and vim.api.nvim_buf_is_valid(state.base_bufnr) then
+        pcall(vim.api.nvim_buf_delete, state.base_bufnr, { force = true })
+      end
     end
+
+    -- If every remaining tabpage is a diff tab (no normal editing tabs left),
+    -- quit Neovim.  Use qa! because the only open buffers are scratch buffers.
+    vim.schedule(function()
+      local remaining = vim.api.nvim_list_tabpages()
+      if #remaining == 0 then return end
+      for _, t in ipairs(remaining) do
+        local state = diff_tabs[t]
+        if not state then return end           -- found a normal tab; do nothing
+        if not state.close_if_last then return end  -- opt-out
+      end
+      pcall(vim.cmd, "qa!")
+    end)
   end,
 })
 
@@ -187,11 +201,15 @@ vim.api.nvim_create_autocmd("TabClosed", {
 ---Layout:  [left_choice] | [right_choice]
 ---`:w` on the left buffer writes back to the original file.
 ---`toggle_base_key` (if set) toggles a read-only base reference split.
+---`close_if_last` (default true) quits Neovim when the diff tab is the
+---last remaining tabpage.
 ---
 ---@param mode            "single"|"whole"
 ---@param left_choice     "ours"|"theirs"
 ---@param toggle_base_key string|nil
-function M.open(mode, left_choice, toggle_base_key)
+---@param close_if_last   boolean|nil
+function M.open(mode, left_choice, toggle_base_key, close_if_last)
+  if close_if_last == nil then close_if_last = true end
   local orig_bufnr    = vim.api.nvim_get_current_buf()
   local original_file = vim.api.nvim_buf_get_name(orig_bufnr)
 
@@ -252,6 +270,7 @@ function M.open(mode, left_choice, toggle_base_key)
     left_bufnr    = left_bufnr,
     right_bufnr   = right_bufnr,
     ft            = ft,
+    close_if_last = close_if_last,
   }
 
   -- Close the whole tab when either scratch buffer is closed.

@@ -136,7 +136,7 @@ local function set_diff_maps(bufnr, d)
   local function dmap(lhs, mode, left, desc)
     if not lhs then return end
     vim.keymap.set("n", lhs, function()
-      diff_mod.open(mode, left, d.toggle_base)
+      diff_mod.open(mode, left, d.toggle_base, d.close_if_last)
     end, vim.tbl_extend("force", opts, { desc = desc }))
   end
   dmap(d.ours_left_single,   "single", "ours",   "Diff: solve conflict (ours | theirs)")
