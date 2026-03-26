@@ -100,7 +100,7 @@ Each replaces the **entire** conflict (all four marker lines + content) with the
 | `n`  | `<leader>gcb` / `<leader>gc\|` | Keep **base** (diff3 `\|\|\|\|\|\|\|` side) |
 | `n`  | `<leader>gct` / `<leader>gc>` | Keep **theirs** (`>>>>>>>` side) |
 | `n`  | `<leader>gca` / `<leader>gc+` | Keep **both** (ours then theirs, no markers) |
-| `n`  | `<leader>gc.` | Keep the **section under the cursor** |
+| `n`  | `<leader>gc.` / `<leader>gcc` | Keep the **section under the cursor** |
 
 Each `resolve` key accepts a string or a list of strings, so you can assign as many or as few keys as you like.
 

@@ -34,7 +34,7 @@ local M = {}
 ---     base   = { "<leader>gcb", "<leader>gc|" },
 ---     theirs = { "<leader>gct", "<leader>gc>" },
 ---     both   = { "<leader>gca", "<leader>gc+" },
----     cursor = "<leader>gc.",
+---     cursor = { "<leader>gc.", "<leader>gcc" },
 ---   },
 --- }
 --- ```
