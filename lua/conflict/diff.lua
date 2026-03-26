@@ -66,7 +66,11 @@ local function make_scratch(name, lines, ft, buftype)
   vim.bo[bufnr].bufhidden = "wipe"
   vim.bo[bufnr].swapfile  = false
   vim.bo[bufnr].filetype  = ft
+  -- Disable undo while filling the initial content so that repeated `u`
+  -- can never undo past this point and leave the buffer empty.
+  vim.bo[bufnr].undolevels = -1
   vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+  vim.bo[bufnr].undolevels = vim.o.undolevels
   vim.bo[bufnr].modified  = false
   pcall(vim.api.nvim_buf_set_name, bufnr, name)
   return bufnr
