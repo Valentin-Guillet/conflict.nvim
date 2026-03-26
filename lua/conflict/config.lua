@@ -33,7 +33,7 @@ M.defaults = {
     ours_left_whole    = "<leader>gcS",  -- whole file:      left = ours,   right = theirs
     theirs_left_single = "<leader>gcr",  -- single conflict: left = theirs, right = ours
     theirs_left_whole  = "<leader>gcR",  -- whole file:      left = theirs, right = ours
-    toggle_base        = "<leader>gcb",  -- (inside diff tab) toggle base reference split
+    toggle_base        = "<leader>b",    -- (inside diff tab) toggle base reference split
   },
 }
 
