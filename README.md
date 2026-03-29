@@ -1,6 +1,16 @@
 # conflict.nvim
 
-A Neovim plugin to visualize and resolve git conflicts, written in Lua.
+A vibecoded Neovim plugin to visualize and resolve git conflicts, written in Lua.
+There are plenty other plugins that do pretty much the same thing, but none did exactly what I wanted so I used ClaudeCode to write another one as I wanted.
+
+- https://github.com/rhysd/conflict-marker.vim
+- https://github.com/inkarkat/vim-ConflictMotions
+- https://github.com/akinsho/git-conflict.nvim
+- https://github.com/whiteinge/diffconflicts
+- https://github.com/christoomey/vim-conflicted
+- https://github.com/spacedentist/resolve.nvim/
+- https://github.com/samoshkin/vim-mergetool
+- https://github.com/tronikelis/conflict-marker.nvim
 
 ## Features
 
@@ -17,7 +27,7 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
-  "username/conflict.nvim",
+  "Valentin-Guillet/conflict.nvim",
   opts = {},   -- or pass a config table; see Configuration below
 }
 ```
@@ -26,7 +36,7 @@ Using [packer.nvim](https://github.com/wbthomason/packer.nvim):
 
 ```lua
 use {
-  "username/conflict.nvim",
+  "Valentin-Guillet/conflict.nvim",
   config = function()
     require("conflict").setup()
   end,
