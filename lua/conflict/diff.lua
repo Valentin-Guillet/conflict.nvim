@@ -294,6 +294,15 @@ function M.open(mode, left_choice, toggle_base_key, close_if_last)
     })
   end
 
+  vim.api.nvim_create_autocmd("QuitPre", {
+    buffer = right_bufnr,
+    nested = true,  -- NEEDED, otherwise the BufWriteCmd of left don't fire
+
+    -- Must use `command` instead of `callback` to interrupt the event
+    -- cf. https://github.com/neovim/neovim/issues/38538
+    command = string.format("try | bdelete %d | catch | throw 'Cancelled' | endtry", left_bufnr)
+  })
+
   -- Set up toggle-base keymap on both scratch buffers (if a key is configured).
   if toggle_base_key then
     for _, bufnr in ipairs({ left_bufnr, right_bufnr }) do
