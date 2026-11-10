@@ -36,6 +36,9 @@ local M = {}
 ---     theirs = { "<leader>gct", "<leader>gc>" },
 ---     both   = { "<leader>gca", "<leader>gc+" },
 ---     cursor = { "<leader>gc.", "<leader>gcc" },
+---     ours_all   = "<leader>gcO",  -- whole file
+---     base_all   = "<leader>gcB",
+---     theirs_all = "<leader>gcT",
 ---   },
 ---   diff = {
 ---     ours_left_single   = "<leader>gcs",  -- single conflict: left = ours,   right = theirs

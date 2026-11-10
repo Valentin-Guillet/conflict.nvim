@@ -70,6 +70,46 @@ function M.choose(choice)
   apply(bufnr, conflict, content)
 end
 
+---Resolve every conflict in the buffer with the given choice.
+---Conflicts lacking a base section are left untouched when choice is "base".
+---@param choice string  "ours" | "base" | "theirs" | "both"
+function M.choose_all(choice)
+  local bufnr = vim.api.nvim_get_current_buf()
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  local conflicts = {}
+  local l = 1
+  while l <= #lines do
+    local c = lines[l]:match("^<<<<<<<") and util.parse_conflict(lines, l)
+    if c then
+      table.insert(conflicts, c)
+      l = c.stop + 1
+    else
+      l = l + 1
+    end
+  end
+  if #conflicts == 0 then return end
+
+  local first, skipped = nil, 0
+  -- Bottom-up so earlier line numbers stay valid while editing.
+  for i = #conflicts, 1, -1 do
+    local c = conflicts[i]
+    local content = resolve_lines(c, lines, choice)
+    if content then
+      vim.api.nvim_buf_set_lines(bufnr, c.start - 1, c.stop, false, content)
+      first = c.start
+    else
+      skipped = skipped + 1
+    end
+  end
+
+  if first then
+    vim.api.nvim_win_set_cursor(0, { math.min(first, vim.api.nvim_buf_line_count(bufnr)), 0 })
+  end
+  if skipped > 0 then
+    vim.notify(("No base section in %d conflict(s): left unresolved"):format(skipped), vim.log.levels.WARN)
+  end
+end
+
 ---Resolve the conflict containing the cursor by keeping the section the cursor
 ---is currently in.  Uses the same section logic as the `i=` text object.
 function M.choose_cursor()

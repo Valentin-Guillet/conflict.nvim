@@ -72,6 +72,9 @@ require("conflict").setup({
     theirs = { "<leader>gct", "<leader>gc>" },
     both   = { "<leader>gca", "<leader>gc+" },
     cursor = "<leader>gc.",
+    ours_all   = "<leader>gcO",
+    base_all   = "<leader>gcB",
+    theirs_all = "<leader>gcT",
   },
 })
 ```
@@ -133,6 +136,9 @@ Each replaces the **entire** conflict (all four marker lines + content) with the
 | `n`  | `<leader>gct` / `<leader>gc>` | Keep **theirs** (`>>>>>>>` side) |
 | `n`  | `<leader>gca` / `<leader>gc+` | Keep **both** (ours then theirs, no markers) |
 | `n`  | `<leader>gc.` / `<leader>gcc` | Keep the **section under the cursor** |
+| `n`  | `<leader>gcO` | Keep **ours** for **all** conflicts in the file |
+| `n`  | `<leader>gcB` | Keep **base** for **all** conflicts (conflicts without a base are left as is) |
+| `n`  | `<leader>gcT` | Keep **theirs** for **all** conflicts in the file |
 
 Each `resolve` key accepts a string or a list of strings, so you can assign as many or as few keys as you like.
 

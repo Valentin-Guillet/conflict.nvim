@@ -118,11 +118,14 @@ local function set_resolve(bufnr, res)
   rmap(res.base,   repeatable(function() resolve.choose("base")   end), "Resolve: keep base")
   rmap(res.theirs, repeatable(function() resolve.choose("theirs") end), "Resolve: keep theirs")
   rmap(res.both,   repeatable(function() resolve.choose("both")   end), "Resolve: keep both")
+  rmap(res.ours_all,   function() resolve.choose_all("ours")   end, "Resolve all: keep ours")
+  rmap(res.base_all,   function() resolve.choose_all("base")   end, "Resolve all: keep base")
+  rmap(res.theirs_all, function() resolve.choose_all("theirs") end, "Resolve all: keep theirs")
   rmap(res.cursor, repeatable(function() resolve.choose_cursor()  end), "Resolve: keep section under cursor")
 end
 
 local function del_resolve(bufnr, res)
-  for _, v in ipairs({ res.ours, res.base, res.theirs, res.both, res.cursor }) do
+  for _, v in ipairs({ res.ours, res.base, res.theirs, res.both, res.cursor, res.ours_all, res.base_all, res.theirs_all }) do
     for _, lhs in ipairs(lhs_list(v)) do
       pcall(vim.keymap.del, "n", lhs, { buffer = bufnr })
     end

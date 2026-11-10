@@ -26,6 +26,9 @@ M.defaults = {
     theirs = { "<leader>gct", "<leader>gc>" },
     both   = { "<leader>gca", "<leader>gc+" },
     cursor = { "<leader>gc.", "<leader>gcc" },
+    ours_all   = "<leader>gcO",  -- whole file: keep ours for every conflict
+    base_all   = "<leader>gcB",  -- whole file: keep base for every conflict
+    theirs_all = "<leader>gcT",  -- whole file: keep theirs for every conflict
   },
   -- Two-way diff mappings (open a new diff tab for conflict resolution).
   diff = {
